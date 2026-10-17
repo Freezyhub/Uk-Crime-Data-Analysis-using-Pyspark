@@ -1,0 +1,11 @@
+# Raw police.uk extract (too large for Git)
+data/*
+!data/sample/
+# Recomputed with Spark when the raw extract is present
+outputs/aggregates/
+__pycache__/
+.ipynb_checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+.pytest_cache/
