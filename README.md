@@ -1,10 +1,10 @@
 # UK Street-Level Crime, 2010–2021 (PySpark)
 
-**[▶ Interactive dashboard](https://freezyhub.github.io/Uk-Crime-Data-Analysis-using-Pyspark/)** · **[Notebook](notebooks/UK_Crime_Data_Analysis.ipynb)**
+**[▶ Project website](https://freezyhub.github.io/Uk-Crime-Data-Analysis-using-Pyspark/)** · **[Notebook](notebooks/UK_Crime_Data_Analysis.ipynb)**
 
 An analysis of **65,078,250** police.uk street-level crime records with PySpark. It asks how recorded crime changed over a decade, which crime types dominate, which police forces record the most, and whether the large forces differ in their mix of crime.
 
-![PySpark](https://img.shields.io/badge/PySpark-3.5-1f6f5c) ![pandas](https://img.shields.io/badge/pandas-Matplotlib-1f6f5c) ![tests](https://img.shields.io/badge/tests-pytest-1f6f5c)
+![PySpark](https://img.shields.io/badge/PySpark-3.5-38598F) ![pandas](https://img.shields.io/badge/pandas-Matplotlib-38598F) ![tests](https://img.shields.io/badge/tests-pytest-38598F)
 
 ## Key findings
 
@@ -45,7 +45,35 @@ raw extract (65M rows, .csv.gz)
 | `outputs/figures/` | Charts used in this README and the report |
 | `scripts/make_sample_data.py` | Generates a small **synthetic** extract for trying the pipeline |
 | `data/sample/sample_crimes.csv.gz` | That synthetic sample (60,000 random rows; not real statistics) |
-| `docs/` | Interactive dashboard (GitHub Pages) |
+| `docs/` | Project website (GitHub Pages): overview, dashboard, pipeline, insights, data |
+| `scripts/build_site_data.py` | Builds the website's data and code snippets from the results and source |
+| `scripts/run_demo.py` | Serves the website locally |
+
+## Project website
+
+The `docs/` folder is a five-page site, published with GitHub Pages:
+
+| Page | What it shows |
+|---|---|
+| **Overview** | Summary, the problem, who benefits, the industry skills used, and the author profile |
+| **Dashboard** | Trend (full years or all years), year-on-year change, crime mix with and without harmonisation, force explorer, anti-social behaviour by force |
+| **Pipeline** | Animated pipeline stages, the real code (copied from `src/` and `tests/` at build time), a replay of the test run, data-quality checks and a live reconciliation |
+| **Insights** | Five findings calculated live from the data, recommendations by audience, and limitations |
+| **Data** | Browse every table and view, download as Excel, CSV (ZIP), JSON or SQLite, and correct the results |
+
+The results load into an SQLite database in the visitor's browser (sql.js). Editing is locked: a visitor requests access, the owner gets an email, and approves it on `approve.html` with a private key that never leaves their computer. The approval link unlocks editing in that visitor's browser only, and every change updates the dashboard, insights and quality checks.
+
+Run it locally:
+
+```bash
+python scripts/run_demo.py
+```
+
+After changing the pipeline or the saved results, rebuild the site data:
+
+```bash
+python scripts/build_site_data.py
+```
 
 ## How to run it
 

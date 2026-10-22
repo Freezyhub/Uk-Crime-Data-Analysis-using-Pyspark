@@ -9,3 +9,6 @@ spark-warehouse/
 metastore_db/
 derby.log
 .pytest_cache/
+# Owner approval key for the website: never commit
+*PRIVATE*
+*approval-key*.json

@@ -3,386 +3,214 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UK Crime 2010–2021</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="A PySpark analysis of 65 million police.uk street-level crime records, with an interactive dashboard.">
+<title>UK Crime 2010–2021 · Overview</title>
+<meta name="description" content="A tested PySpark pipeline over 65 million police.uk street-level crime records, by Afeez Akande: interactive dashboard, pipeline walkthrough, insights and data.">
+<meta property="og:title" content="UK Crime 2010–2021 · a 65M-record PySpark analysis">
+<meta property="og:description" content="65 million crime records, a tested pipeline, and one honest answer about the trend.">
+<meta name="theme-color" content="#38598F">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-/* Layout: one reading column (max 1120px); each question is a section with its control row directly above its chart. */
-:root {
-  --bg: #f3f5f2; --surface: #ffffff; --surface-2: #e9ede8; --ink: #16201b; --muted: #56645c; --line: #d3dbd4;
-  --accent: #1f6f5c; --accent-ink: #ffffff; --accent-soft: #d8ebe4; --ochre: #a86b0c; --ochre-soft: #f6e6c8;
-  --series-1: #2a78d6; --series-2: #eb6834; --bar-muted: #b7c2bb;
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --radius: 10px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1513; --surface: #161e1b; --surface-2: #1d2824; --ink: #e3ebe6; --muted: #9db0a6; --line: #2c3a35;
-    --accent: #4fb596; --accent-ink: #08130f; --accent-soft: #1b3a31; --ochre: #e0a646; --ochre-soft: #3a2c10;
-    --series-1: #3987e5; --series-2: #d95926; --bar-muted: #4a5a53;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f1513; --surface: #161e1b; --surface-2: #1d2824; --ink: #e3ebe6; --muted: #9db0a6; --line: #2c3a35;
-  --accent: #4fb596; --accent-ink: #08130f; --accent-soft: #1b3a31; --ochre: #e0a646; --ochre-soft: #3a2c10;
-  --series-1: #3987e5; --series-2: #d95926; --bar-muted: #4a5a53;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font-body); }
-a { color: var(--accent); text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
-h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -0.02em; }
-h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); font-weight: 700; letter-spacing: -0.01em; }
-h3 { font-size: 1.05rem; font-weight: 600; font-family: var(--font-body); }
-p { margin: 0; }
-.eyebrow { font: 500 0.75rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.lede { font-size: 1.1rem; color: var(--muted); max-width: 64ch; }
-.muted { color: var(--muted); }
-code { font-family: var(--font-mono); font-size: 0.88em; }
-
-.topbar { border-bottom: 1px solid var(--line); }
-.topbar .wrap { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding-block: 14px; flex-wrap: wrap; }
-.topbar nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.92rem; }
-.topbar nav a { color: var(--muted); text-decoration: none; }
-.topbar nav a:hover { color: var(--ink); }
-.brand { font: 700 1rem var(--font-display); color: var(--ink); text-decoration: none; }
-
-.hero .wrap { padding-block: 48px 36px; display: grid; gap: 18px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font: 500 0.8rem var(--font-mono); padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 0.92rem var(--font-body); padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: pointer; }
-.btn.ghost { background: transparent; color: var(--accent); }
-
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.stat { background: var(--surface); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
-.stat .v { font: 700 1.7rem var(--font-display); font-variant-numeric: tabular-nums; }
-.stat .l { font-size: 0.85rem; color: var(--muted); }
-
-section.block .wrap { padding-block: 40px; display: grid; gap: 20px; }
-section.block + section.block .wrap { border-top: 1px solid var(--line); }
-.q-head { display: grid; gap: 8px; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; min-width: 0; }
-.chart-box { position: relative; height: 340px; }
-.chart-box.short { height: 300px; }
-
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
-.seg button { font: 500 0.88rem var(--font-body); padding: 7px 14px; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 0.92rem; cursor: pointer; }
-.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
-
-.callout { border-left: 3px solid var(--ochre); background: var(--ochre-soft); padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
-.callout[hidden] { display: none; }
-.finding { font-size: 1rem; max-width: 70ch; }
-.finding strong { font-weight: 600; }
-
-.forces { display: flex; flex-wrap: wrap; gap: 8px; }
-.forces button { font: 500 0.88rem var(--font-body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.forces button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.85rem; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: step; }
-.step { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: var(--surface); display: grid; gap: 6px; align-content: start; }
-.step .n { font: 500 0.75rem var(--font-mono); color: var(--accent); }
-pre { margin: 0; overflow-x: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font: 12.5px/1.55 var(--font-mono); }
-
-.table-scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
-th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-.changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-.change { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: var(--surface); display: grid; gap: 6px; align-content: start; }
-.change .before { color: var(--muted); font-size: 0.88rem; }
-.change .after { font-size: 0.92rem; }
-.limits { display: grid; gap: 10px; margin: 0; padding-left: 20px; max-width: 75ch; }
-
-footer .wrap { padding-block: 32px 48px; color: var(--muted); font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; border-top: 1px solid var(--line); }
-@media (max-width: 560px) { .chart-box { height: 300px; } .chart-box.tall-mobile { height: 420px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="https://freezyhub.github.io/">Afeez Akande · Data Portfolio</a>
-    <nav aria-label="Page sections">
-      <a href="#trend">Trend</a><a href="#types">Crime types</a><a href="#forces">Forces</a><a href="#method">Method</a>
-      <a href="https://github.com/Freezyhub/Uk-Crime-Data-Analysis-using-Pyspark">Source code</a>
-    </nav>
-  </div>
-</header>
+<div class="loading-screen" aria-hidden="true"><div class="loader"><div class="bars"><i></i><i></i><i></i><i></i></div>Loading 65 million records' worth of results…</div></div>
 
-<main>
-<section class="hero">
-  <div class="wrap">
-    <span class="eyebrow">Project 02 · Big-data analysis</span>
-    <h1>UK Street-Level Crime, 2010–2021</h1>
-    <p class="lede">Police forces have to decide where to put limited resources. I used PySpark to process every street-level record published by police.uk over eleven years, 65 million rows, to show how recorded crime has changed, what dominates it, and how the crime mix differs between the largest forces.</p>
-    <div class="chips" aria-label="Tools used"><span class="chip">PySpark 3.5</span><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">Matplotlib</span><span class="chip">pytest</span><span class="chip">Jupyter</span></div>
-    <div class="stats">
-      <div class="stat"><span class="v">65,078,250</span><span class="l">records processed with Spark</span></div>
-      <div class="stat"><span class="v">−5.5%</span><span class="l">change 2011 → 2020 (full years)</span></div>
-      <div class="stat"><span class="v">51%</span><span class="l">of records are anti-social behaviour or violence</span></div>
-      <div class="stat"><span class="v">17%</span><span class="l">of all records come from the Metropolitan Police</span></div>
-    </div>
-    <div class="actions">
-      <a class="btn" href="https://github.com/Freezyhub/Uk-Crime-Data-Analysis-using-Pyspark/blob/main/notebooks/UK_Crime_Data_Analysis.ipynb">Read the notebook</a>
-      <a class="btn ghost" href="https://github.com/Freezyhub/Uk-Crime-Data-Analysis-using-Pyspark">View the code</a>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="trend">
-  <div class="wrap">
-    <div class="q-head">
-      <span class="eyebrow">Question 1</span>
-      <h2>Has recorded crime gone down?</h2>
-      <p class="lede">Not steadily. Records fell 16% from 2011 to 2014, recovered to a peak in 2017–2018, and in 2020 were 5.5% below 2011.</p>
-    </div>
-    <div class="panel">
-      <div class="controls">
-        <div class="seg" role="group" aria-label="Years shown">
-          <button type="button" id="trendFull" aria-pressed="true">Full years only</button>
-          <button type="button" id="trendAll" aria-pressed="false">All years, as published</button>
+<main id="main" class="page">
+  <section class="page-hero on-dark">
+    <div class="container">
+      <div class="ov-hero">
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>&nbsp; Project · Big data · PySpark</span>
+          <h1>65 million crime records. One <em>honest</em> answer.</h1>
+          <p class="lede">Police forces need to know where their workload comes from and how it is changing. I engineered a tested PySpark pipeline over every police.uk street-level record from 2010 to 2021. It showed that the popular "crime is falling" reading was an artefact of incomplete years, and that the real story lies in each force's mix of crime.</p>
+          <div class="live-strip" aria-label="Key figures">
+            <span class="live-chip"><b data-live="records">–</b><span>records processed</span></span>
+            <span class="live-chip"><b data-live="change">–</b><span>change 2011 → 2020</span></span>
+            <span class="live-chip"><b data-live="share">–</b><span>ASB + violence share</span></span>
+            <span class="live-chip"><b>6 / 6</b><span>unit tests passing</span></span>
+          </div>
+          <div class="hero-row">
+            <a class="btn btn-amber" href="dashboard.html">Open the dashboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-ghost-light" href="pipeline.html">See the pipeline</a>
+          </div>
         </div>
-        <span class="muted" style="font-size:0.85rem">Records per year</span>
-      </div>
-      <div class="chart-box"><canvas id="trendChart" role="img" aria-label="Bar chart of recorded crime per year"></canvas></div>
-      <p class="callout" id="trendCallout" hidden><strong>This is how the first version of this analysis went wrong.</strong> 2010 holds only December and 2021 only part of the year, so they look like collapses. Comparing them with full years produced the conclusion that crime "reduced towards 2021". Those two years are shown in ochre.</p>
-    </div>
-  </div>
-</section>
 
-<section class="block" id="types">
-  <div class="wrap">
-    <div class="q-head">
-      <span class="eyebrow">Question 2</span>
-      <h2>What is recorded most?</h2>
-      <p class="lede">Anti-social behaviour and violence &amp; sexual offences make up half of all records. police.uk renamed several categories in 2013; turn off the merge to see how the old labels split the totals.</p>
-    </div>
-    <div class="panel">
-      <div class="controls">
-        <label class="toggle"><input type="checkbox" id="harmonise" checked> Merge categories renamed in 2013</label>
-        <span class="muted" style="font-size:0.85rem" id="typesNote"></span>
-      </div>
-      <div class="chart-box tall-mobile" style="height:420px"><canvas id="typesChart" role="img" aria-label="Horizontal bar chart of records by crime type"></canvas></div>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="forces">
-  <div class="wrap">
-    <div class="q-head">
-      <span class="eyebrow">Question 3</span>
-      <h2>Does the crime mix differ between forces?</h2>
-      <p class="lede">The same crimes top every force's list, because they top the national list. The useful comparison is each crime's share of a force's records against its share nationally. Pick one of the five largest forces.</p>
-    </div>
-    <div class="panel">
-      <div class="forces" id="forcePicker" role="group" aria-label="Police force"></div>
-      <p class="finding" id="forceFinding" aria-live="polite"></p>
-      <div class="legend" aria-hidden="true"><span><i style="background:var(--series-1)"></i><span id="legendForce">Force</span></span><span><i style="background:var(--series-2)"></i>UK as a whole</span></div>
-      <div class="chart-box short"><canvas id="forceChart" role="img" aria-label="Share of records by crime type, selected force against UK"></canvas></div>
-      <p class="muted" style="font-size:0.85rem">Shares use the category labels as published, for each force's five most common crime types. Volumes are counts of records, not rates per resident.</p>
-    </div>
-    <div class="panel">
-      <h3>Records by force (five largest)</h3>
-      <div class="table-scroll">
-        <table id="forceTable"><thead><tr><th scope="col">Force</th><th scope="col" class="num">Records</th><th scope="col" class="num">Share of UK</th><th scope="col" class="num">Anti-social behaviour share</th></tr></thead><tbody></tbody></table>
+        <aside class="profile-card" aria-label="About the author" data-tilt>
+          <div class="profile-top">
+            <div class="headshot">
+              <div class="headshot-inner" id="headshot"><span class="initials">AA</span></div>
+              <button class="edit-photo" id="edit-photo" type="button" aria-label="Change profile photo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+              <input type="file" id="photo-input" accept="image/*" hidden>
+            </div>
+            <div class="profile-id">
+              <h2>Afeez Oluwaseun Akande</h2>
+              <div class="role">Data Scientist · United Kingdom</div>
+              <div class="degree"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>MRes in Artificial Intelligence · Distinction</div>
+            </div>
+          </div>
+          <div class="profile-certs">
+            <h3>Certifications</h3>
+            <div class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg>CompTIA DataAI<span>2026</span></div>
+            <div class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg>AWS Cloud Foundations<span>2025</span></div>
+            <div class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg>Google Data Analytics Professional Certificate<span>2023</span></div>
+            <div class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Microsoft Azure DP-900 &amp; DP-100<span>In progress</span></div>
+            <div class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg>BCS member · IEEE Education Society Chair</div>
+          </div>
+          <div class="profile-links">
+            <a class="btn btn-sm btn-primary" href="https://freezyhub.github.io/">Portfolio</a>
+            <a class="btn btn-sm btn-outline" href="https://github.com/Freezyhub">GitHub</a>
+            <a class="btn btn-sm btn-outline" href="mailto:afeez4real@gmail.com">Email me</a>
+          </div>
+        </aside>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="block" id="method">
-  <div class="wrap">
-    <div class="q-head">
-      <span class="eyebrow">Method</span>
-      <h2>From 65 million rows to five small tables</h2>
+  <nav class="section-nav" aria-label="On this page">
+    <div class="container">
+      <a href="#summary">Summary</a>
+      <a href="#problem">Problem solved</a>
+      <a href="#who">Who benefits</a>
+      <a href="#skills">Industry skills</a>
+      <a href="#tour">How to explore</a>
     </div>
-    <div class="steps">
-      <div class="step"><span class="n">Step 1 · Spark</span><h3>Load with a schema</h3><p class="muted">An explicit schema replaces <code>inferSchema</code>, saving a full extra pass over the file and keeping types stable.</p></div>
-      <div class="step"><span class="n">Step 2 · Spark</span><h3>Clean and harmonise</h3><p class="muted">Parse months, fold pre-2013 category labels into current ones, and check for missing values, duplicate IDs and coordinates outside the UK.</p></div>
-      <div class="step"><span class="n">Step 3 · Spark</span><h3>Aggregate</h3><p class="muted">Yearly and monthly counts with months covered, crime-type and force totals, and a force × crime-type matrix with shares.</p></div>
-      <div class="step"><span class="n">Step 4 · pandas</span><h3>Analyse and chart</h3><p class="muted">Compare full years, shares against the national mix, and write up the findings and their limits.</p></div>
-    </div>
-    <pre><code>crimes = load_crimes(spark, "all_crimes21_hdr.txt.gz").cache()   # explicit schema + harmonised types
-data_quality(crimes).show()                                          # nulls, duplicate IDs, bad coordinates
-tables = build_aggregates(crimes)                                   # 7 small tables
-write_aggregates(tables, "outputs/aggregates")</code></pre>
-    <p class="muted">The pipeline lives in a module with unit tests (<code>pytest</code>), so the notebook only presents results. A synthetic 60,000-row sample lets anyone run it end to end without the 65M-row file.</p>
-  </div>
-</section>
+  </nav>
 
-<section class="block" id="limits">
-  <div class="wrap">
-    <div class="q-head"><span class="eyebrow">Limitations</span><h2>What these numbers can and cannot say</h2></div>
-    <ul class="limits">
-      <li><strong>Counts, not rates.</strong> The Met records the most crime partly because it polices the most people. Joining ONS population estimates to get crimes per 1,000 residents is the next step.</li>
-      <li><strong>Recorded crime only.</strong> Changes in police recording practice move these numbers too. The Crime Survey for England and Wales is the better measure of how much crime actually happens.</li>
-      <li><strong>Room to go further.</strong> The outcome and neighbourhood (LSOA) columns support charge-rate analysis and hot-spot maps.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="block" id="changes">
-  <div class="wrap">
-    <div class="q-head"><span class="eyebrow">Version 2</span><h2>What I fixed from the first version</h2></div>
-    <div class="changes">
-      <div class="change"><h3>Misleading trend</h3><p class="before">Concluded crime fell by comparing partial 2010 and 2021 with full years.</p><p class="after">Trends use full years only; partial years are flagged.</p></div>
-      <div class="change"><h3>Unreadable chart</h3><p class="before">Month/year scatter in random order, because Spark's group-by output is unsorted.</p><p class="after">Ordered, labelled charts with titles that state the finding.</p></div>
-      <div class="change"><h3>"Correlation" claim</h3><p class="before">Same crimes top every list, read as a link between crime and place.</p><p class="after">Each force's share compared with the national share.</p></div>
-      <div class="change"><h3>Renamed categories</h3><p class="before">"Violent crime" and "Violence and sexual offences" counted separately.</p><p class="after">Labels harmonised across the 2013 change.</p></div>
-      <div class="change"><h3>Reproducibility</h3><p class="before">Hard-coded local path; a function used before import; ran only out of order.</p><p class="after">Configurable path, tested module, notebook runs top to bottom.</p></div>
-      <div class="change"><h3>Terminology</h3><p class="before">"Falls within" described as a city.</p><p class="after">Correctly described as a police force area.</p></div>
+  <section class="section" id="summary">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Project summary</span>
+        <h2>From a raw 65-million-row file to findings a force can act on</h2>
+        <p>The raw extract is far too big for a spreadsheet. I built a modular PySpark pipeline: it loads the data with an explicit schema, harmonises crime categories renamed in 2013, runs data-quality checks, and reduces 65 million rows to a handful of tables. The pipeline is covered by unit tests and documented in a notebook that runs from top to bottom. A synthetic sample lets anyone reproduce it.</p>
+      </div>
+      <div class="kpis">
+        <div class="kpi hover-lift shine" data-reveal><span class="label">Records</span><span class="value" data-count="65078250">0</span><span class="hint">police.uk street-level crime</span></div>
+        <div class="kpi hover-lift shine" data-reveal><span class="label">Years</span><span class="value" data-count="12">0</span><span class="hint">Dec 2010 to 2021</span></div>
+        <div class="kpi hover-lift shine" data-reveal><span class="label">Police forces</span><span class="value" data-count="45">0</span><span class="hint">England, Wales and Northern Ireland</span></div>
+        <div class="kpi hover-lift shine" data-reveal><span class="label">Crime categories</span><span class="value">16 → 13</span><span class="hint">after merging 2013 renames</span></div>
+        <div class="kpi hover-lift shine" data-reveal><span class="label">Unit tests</span><span class="value" data-count="6">0</span><span class="hint">all passing (pytest)</span></div>
+        <div class="kpi hover-lift shine" data-reveal><span class="label">Manual steps</span><span class="value" data-count="0">0</span><span class="hint">fully reproducible pipeline</span></div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="section band" id="problem">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">The problem solved</span>
+        <h2>Big, messy data that was easy to misread</h2>
+        <p>The first version of this analysis concluded that crime was falling. The data said something more useful.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card problem-card hover-lift" data-reveal data-tilt>
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+          <h3>Too big for usual tools</h3>
+          <p>65 million rows won't open in Excel and are slow in plain pandas on a laptop.</p>
+          <div class="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Distributed processing with PySpark</div>
+        </article>
+        <article class="card problem-card hover-lift" data-reveal data-tilt>
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7l5 5 4-4 8 9"/></svg></span>
+          <h3>A misleading trend</h3>
+          <p>2010 holds one month and 2021 part of a year, so they looked like a collapse in crime.</p>
+          <div class="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Trends measured on complete years</div>
+        </article>
+        <article class="card problem-card hover-lift" data-reveal data-tilt>
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/></svg></span>
+          <h3>Renamed categories</h3>
+          <p>Labels changed in 2013, so violence was split in two and understated by 1.7 million.</p>
+          <div class="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Categories harmonised in the pipeline</div>
+        </article>
+        <article class="card problem-card hover-lift" data-reveal data-tilt>
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16v.5"/></svg></span>
+          <h3>Counts read as risk</h3>
+          <p>Big forces record more crime because they police more people. Raw totals hid the real differences.</p>
+          <div class="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Each force compared on its crime mix</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="who">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Who benefits</span>
+        <h2>For everyone who plans around crime data</h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card who hover-lift" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><h3>Police forces</h3><ul><li>Which crimes drive their workload</li><li>How their mix differs from the UK's</li><li>Where to focus prevention</li></ul></article>
+        <article class="card who hover-lift" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><h3>Police and crime commissioners</h3><ul><li>Evidence for local priorities</li><li>Honest year-on-year comparisons</li><li>A basis for funding decisions</li></ul></article>
+        <article class="card who hover-lift" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><h3>Councils and community safety</h3><ul><li>Anti-social behaviour hot spots</li><li>Partnership targets</li><li>Measuring what changed</li></ul></article>
+        <article class="card who hover-lift" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/></svg></span><h3>Policy researchers</h3><ul><li>A clean, harmonised series</li><li>Documented caveats</li><li>Reusable aggregates</li></ul></article>
+        <article class="card who hover-lift" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3>Journalists and the public</h3><ul><li>Plain-English findings</li><li>Charts that can't mislead</li><li>Open, licensed data</li></ul></article>
+        <article class="card who hover-lift" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg></span><h3>Data teams</h3><ul><li>A tested pipeline to adapt</li><li>Runs on new police.uk files</li><li>Synthetic data for testing</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="skills">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Industry skills demonstrated</span>
+        <h2>What employers ask for, and where to see it here</h2>
+        <p>Each skill points to the part of the project that shows it.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Distributed processing</h3><p>PySpark DataFrames, an explicit schema instead of inferSchema, lazy evaluation, caching, and window functions for shares.</p><a class="evidence" href="pipeline.html#code">→ Pipeline · code walkthrough</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><h3>Data engineering</h3><p>A modular load → clean → check → aggregate pipeline that writes reusable outputs and runs again on new files.</p><a class="evidence" href="pipeline.html">→ Pipeline · stages</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Data quality</h3><p>Automated checks for missing values, duplicate IDs and coordinates outside the UK, plus reconciliation of totals.</p><a class="evidence" href="pipeline.html#quality">→ Pipeline · quality checks</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><h3>Software testing</h3><p>Six pytest unit tests cover parsing, harmonisation, aggregation and quality checks, using a real Spark session.</p><a class="evidence" href="pipeline.html#tests">→ Pipeline · test run</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><h3>Statistical reasoning</h3><p>Spotting partial-year bias, comparing shares rather than counts, and making no causal claims the data can't support.</p><a class="evidence" href="insights.html">→ Insights</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></span><h3>Visualisation and storytelling</h3><p>Charts whose titles state the finding, zero-based axes, and an interactive dashboard built for non-specialists.</p><a class="evidence" href="dashboard.html">→ Dashboard</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M8.3 7.2c4 .8 6.5 1.5 7.5 1.8"/></svg></span><h3>Reproducibility and Git</h3><p>Version-controlled code, pinned requirements, a notebook that runs top to bottom, and a synthetic sample for quick runs.</p><a class="evidence" href="https://github.com/Freezyhub/Uk-Crime-Data-Analysis-using-Pyspark">→ GitHub repository</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3>Stakeholder communication</h3><p>Findings and recommendations in plain English, with the limits of the data stated up front.</p><a class="evidence" href="insights.html#recommendations">→ Insights · recommendations</a></article>
+        <article class="card skill-card shine" data-reveal data-tilt><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3>Responsible data use</h3><p>Open Government Licence data, attribution, a documented methodology, and access control for edits on this site.</p><a class="evidence" href="data.html">→ Data</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark on-dark" id="tour">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">How to explore</span>
+        <h2>Four more pages, each one live</h2>
+        <p>Every chart is calculated from the results as you browse.</p>
+      </div>
+      <div class="how-steps">
+        <a class="how-step" href="dashboard.html" data-reveal data-tilt><span class="n">02 · Dashboard</span><h3>Explore the trends</h3><p>Toggle partial years and category merging, and compare any force against the UK.</p></a>
+        <a class="how-step" href="pipeline.html" data-reveal data-tilt><span class="n">03 · Pipeline</span><h3>See the engineering</h3><p>An animated walk through the PySpark stages, the code, the tests and the quality checks.</p></a>
+        <a class="how-step" href="insights.html" data-reveal data-tilt><span class="n">04 · Insights</span><h3>Read the findings</h3><p>What the data says, what forces should do about it, and the limits of the evidence.</p></a>
+        <a class="how-step" href="data.html" data-reveal data-tilt><span class="n">05 · Data</span><h3>Browse and download</h3><p>All the result tables, downloadable. Approved visitors can extend them and watch the charts update.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" id="pager"></div>
+  </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>Data: police.uk street-level crime, Open Government Licence v3.0.</span>
-    <a href="https://github.com/Freezyhub/Uk-Crime-Data-Analysis-using-Pyspark">github.com/Freezyhub/Uk-Crime-Data-Analysis-using-Pyspark</a>
-  </div>
-</footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script src="data/ukcrime-sql.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/motion.js"></script>
+<script src="assets/js/overview-base.js"></script>
 <script>
-(function () {
-  "use strict";
-  // Results of the full 65,078,250-row Spark run (outputs/full_run_2010_2021 in the repository).
-  const TOTAL = 65078250;
-  const YEARLY = [[2010, 474341, "Dec only"], [2011, 6730113], [2012, 6123968], [2013, 5764867], [2014, 5656675], [2015, 5753958],
-    [2016, 6072143], [2017, 6593491], [2018, 6589193], [2019, 6525046], [2020, 6359716], [2021, 2434739, "part year"]];
-  const TYPES_RAW = [["Anti-social behaviour", 20211528], ["Violence and sexual offences", 11411540], ["Criminal damage and arson", 5343182],
-    ["Other theft", 5206259], ["Burglary", 4350252], ["Vehicle crime", 4170769], ["Shoplifting", 3227557], ["Other crime", 2565111],
-    ["Public order", 2564695], ["Drugs", 1682486], ["Violent crime", 1673219], ["Bicycle theft", 735689], ["Theft from the person", 714621],
-    ["Robbery", 696008], ["Possession of weapons", 283189], ["Public disorder and weapons", 242145]];
-  const HARMONISE = { "Violent crime": "Violence and sexual offences", "Public disorder and weapons": "Public order and weapons",
-    "Public order": "Public order and weapons", "Possession of weapons": "Public order and weapons" };
-  const OLD_LABELS = new Set(["Violent crime", "Public disorder and weapons"]);
-  const FORCES = [
-    { name: "Metropolitan Police Service", short: "Met", total: 11161303, top: [["Anti-social behaviour", 3056160], ["Violence and sexual offences", 1660849], ["Other theft", 1180973], ["Vehicle crime", 1030964], ["Burglary", 819823]] },
-    { name: "West Yorkshire Police", short: "West Yorkshire", total: 3082846, top: [["Anti-social behaviour", 750148], ["Violence and sexual offences", 643257], ["Criminal damage and arson", 276191], ["Burglary", 264169], ["Other theft", 253392]] },
-    { name: "Greater Manchester Police", short: "Greater Manchester", total: 3034429, top: [["Anti-social behaviour", 954137], ["Violence and sexual offences", 450824], ["Criminal damage and arson", 263752], ["Burglary", 254007], ["Vehicle crime", 214788]] },
-    { name: "West Midlands Police", short: "West Midlands", total: 2883885, top: [["Anti-social behaviour", 679949], ["Violence and sexual offences", 554355], ["Vehicle crime", 292444], ["Burglary", 255895], ["Criminal damage and arson", 239455]] },
-    { name: "Lancashire Constabulary", short: "Lancashire", total: 2029443, top: [["Anti-social behaviour", 836168], ["Violence and sexual offences", 352363], ["Criminal damage and arson", 168401], ["Other theft", 140634], ["Burglary", 123398]] }
-  ];
-  const NATIONAL_RAW = Object.fromEntries(TYPES_RAW.map(([t, c]) => [t, 100 * c / TOTAL]));
-
-  const $ = (s) => document.querySelector(s);
-  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const fmt = new Intl.NumberFormat("en-GB");
-  const mill = (v) => (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + "M";
-  const charts = {};
-  const state = { trendAll: false, harmonise: true, force: 0 };
-
-  function draw(id, cfg) {
-    Chart.defaults.font.family = css("--font-body");
-    Chart.defaults.color = css("--muted");
-    Chart.defaults.borderColor = css("--line");
-    if (charts[id]) charts[id].destroy();
-    charts[id] = new Chart(document.getElementById(id), cfg);
-  }
-
-  function renderTrend() {
-    const rows = state.trendAll ? YEARLY : YEARLY.filter((r) => !r[2]);
-    const accent = css("--accent"), ochre = css("--ochre");
-    draw("trendChart", {
-      type: "bar",
-      data: { labels: rows.map((r) => r[2] ? `${r[0]} (${r[2]})` : String(r[0])),
-        datasets: [{ label: "Records", data: rows.map((r) => r[1]), backgroundColor: rows.map((r) => r[2] ? ochre : accent), borderRadius: 4, maxBarThickness: 48 }] },
-      options: {
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmt.format(c.parsed.y) + " records" } } },
-        scales: { y: { beginAtZero: true, ticks: { callback: (v) => mill(v) } }, x: { grid: { display: false } } }
-      }
-    });
-    $("#trendCallout").hidden = !state.trendAll;
-    $("#trendFull").setAttribute("aria-pressed", String(!state.trendAll));
-    $("#trendAll").setAttribute("aria-pressed", String(state.trendAll));
-  }
-
-  function renderTypes() {
-    const agg = {};
-    for (const [t, c] of TYPES_RAW) { const k = state.harmonise ? (HARMONISE[t] || t) : t; agg[k] = (agg[k] || 0) + c; }
-    const rows = Object.entries(agg).sort((a, b) => b[1] - a[1]);
-    const accent = css("--accent"), muted = css("--bar-muted"), ochre = css("--ochre");
-    draw("typesChart", {
-      type: "bar",
-      data: { labels: rows.map((r) => r[0]),
-        datasets: [{ label: "Records", data: rows.map((r) => r[1]),
-          backgroundColor: rows.map((r, i) => !state.harmonise && OLD_LABELS.has(r[0]) ? ochre : i < 2 ? accent : muted), borderRadius: 4, maxBarThickness: 22 }] },
-      options: {
-        indexAxis: "y", maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${fmt.format(c.parsed.x)} records (${(100 * c.parsed.x / TOTAL).toFixed(1)}%)` } } },
-        scales: { x: { beginAtZero: true, ticks: { callback: (v) => mill(v) } }, y: { grid: { display: false } } }
-      }
-    });
-    $("#typesNote").textContent = state.harmonise
-      ? `${rows.length} categories after merging`
-      : `${rows.length} categories as published. Pre-2013 labels shown in ochre.`;
-  }
-
-  function renderForce() {
-    const f = FORCES[state.force];
-    const labels = f.top.map((t) => t[0]);
-    const forceShare = f.top.map((t) => 100 * t[1] / f.total);
-    const ukShare = labels.map((l) => NATIONAL_RAW[l]);
-    document.querySelectorAll("#forcePicker button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.force)));
-    $("#legendForce").textContent = f.short;
-    draw("forceChart", {
-      type: "bar",
-      data: { labels, datasets: [
-        { label: f.short, data: forceShare, backgroundColor: css("--series-1"), borderRadius: 4, maxBarThickness: 16 },
-        { label: "UK", data: ukShare, backgroundColor: css("--series-2"), borderRadius: 4, maxBarThickness: 16 }
-      ] },
-      options: {
-        indexAxis: "y", maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.x.toFixed(1)}% of records` } } },
-        scales: { x: { beginAtZero: true, max: 45, ticks: { callback: (v) => v + "%" } }, y: { grid: { display: false } } }
-      }
-    });
-    // Biggest gap from the national mix, in percentage points.
-    const gaps = labels.map((l, i) => [l, forceShare[i] - ukShare[i], forceShare[i], ukShare[i]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-    const [g, d, fs, us] = gaps[0];
-    $("#forceFinding").innerHTML = `<strong>${f.name}</strong> records ${fmt.format(f.total)} crimes, ${(100 * f.total / TOTAL).toFixed(1)}% of the UK total. Its biggest difference from the national mix is <strong>${g.toLowerCase()}</strong>: ${fs.toFixed(1)}% of its records against ${us.toFixed(1)}% nationally (${d > 0 ? "+" : ""}${d.toFixed(1)} points).`;
-  }
-
-  function buildForces() {
-    $("#forcePicker").innerHTML = FORCES.map((f, i) => `<button type="button" data-i="${i}" aria-pressed="false">${f.short}</button>`).join("");
-    $("#forcePicker").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { state.force = +b.dataset.i; renderForce(); } });
-    $("#forceTable tbody").innerHTML = FORCES.map((f) => `<tr><td>${f.name}</td><td class="num">${fmt.format(f.total)}</td><td class="num">${(100 * f.total / TOTAL).toFixed(1)}%</td><td class="num">${(100 * f.top[0][1] / f.total).toFixed(1)}%</td></tr>`).join("")
-      + `<tr><td><strong>UK total</strong></td><td class="num"><strong>${fmt.format(TOTAL)}</strong></td><td class="num">100%</td><td class="num">${NATIONAL_RAW["Anti-social behaviour"].toFixed(1)}%</td></tr>`;
-  }
-
-  const renderAll = () => { renderTrend(); renderTypes(); renderForce(); };
-  $("#trendFull").addEventListener("click", () => { state.trendAll = false; renderTrend(); });
-  $("#trendAll").addEventListener("click", () => { state.trendAll = true; renderTrend(); });
-  $("#harmonise").addEventListener("change", (e) => { state.harmonise = e.target.checked; renderTypes(); });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
-  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-  buildForces();
-  renderAll();
-})();
+  FS.boot("overview", {
+    ready: function () {
+      var DB = FS.DB, $ = FS.$;
+      MOTION.init();
+      var total = DB.val("SELECT SUM(crimes) FROM crime_types");
+      var y = DB.rows("SELECT year, crimes FROM yearly WHERE coverage = 'full year' ORDER BY year");
+      var change = y.length > 1 ? y[y.length - 1].crimes / y[0].crimes - 1 : 0;
+      var top2 = DB.val("SELECT SUM(crimes) FROM (SELECT crimes FROM v_crime_types LIMIT 2)");
+      FS.UI.countUp($('[data-live="records"]'), total, function (v) { return (v / 1e6).toFixed(1) + "M"; });
+      FS.UI.countUp($('[data-live="change"]'), change * 100, function (v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; });
+      FS.UI.countUp($('[data-live="share"]'), top2 / total * 100, function (v) { return v.toFixed(0) + "%"; });
+    }
+  });
 </script>
 </body>
 </html>

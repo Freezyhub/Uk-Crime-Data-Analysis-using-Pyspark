@@ -1,0 +1,109 @@
+/* UK Crime site: extra motion layer on top of app.css. Everything here is
+   switched off for visitors who ask their device to reduce motion. */
+
+/* scroll progress bar */
+.scroll-progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 120; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--amber), var(--amber-light)); pointer-events: none; }
+
+/* animated hero network */
+.page-hero { isolation: isolate; }
+.hero-net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.55; pointer-events: none; }
+.page-hero .container { z-index: 1; }
+
+/* headline words rise in one after another */
+.rise-words .w { display: inline-block; opacity: 0; transform: translateY(0.45em) rotate(2deg); animation: word-in 0.7s var(--ease) forwards; }
+@keyframes word-in { to { opacity: 1; transform: none; } }
+
+/* tilt cards */
+[data-tilt] { transform-style: preserve-3d; transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease); will-change: transform; }
+[data-tilt]:hover { box-shadow: var(--shadow); }
+
+/* shimmering highlight on hover for skill and step cards */
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.9s var(--ease); pointer-events: none; }
+.shine:hover::after { transform: translateX(120%); }
+
+/* charts fade and scale in when they arrive */
+.chart-wait { opacity: 0; transform: scale(0.97); }
+.chart-ready { opacity: 1; transform: none; transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+
+/* pulsing live dot */
+.live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #9CC8FF; box-shadow: 0 0 0 0 rgba(156, 200, 255, 0.7); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(156, 200, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(156, 200, 255, 0); } }
+
+/* skill cards */
+.skill-card { display: flex; flex-direction: column; gap: 10px; }
+.skill-card .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--mint-soft); color: var(--green); transition: transform 0.4s var(--ease); }
+.skill-card:hover .icon { transform: rotate(-8deg) scale(1.08); }
+.skill-card .icon svg { width: 23px; height: 23px; }
+.skill-card h3 { font-size: 18px; }
+.skill-card p { color: var(--muted); font-size: 14.5px; }
+.skill-card .evidence { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); font: 500 12.5px var(--font-mono); color: var(--green); }
+
+/* pipeline diagram */
+.pipe-wrap { position: relative; }
+.pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; position: relative; z-index: 1; }
+@media (max-width: 900px) { .pipe { grid-template-columns: minmax(0, 1fr); } }
+.stage { text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s; }
+.stage:hover, .stage[aria-pressed="true"] { transform: translateY(-4px); border-color: var(--green); box-shadow: var(--shadow); }
+.stage .n { font: 700 12px var(--font-mono); color: var(--amber-text); letter-spacing: 0.08em; }
+.stage h3 { font-size: 17px; }
+.stage .rows { font: 700 20px var(--font-display); color: var(--green); font-variant-numeric: tabular-nums; }
+.stage p { font-size: 13.5px; color: var(--muted); }
+.pipe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.code-card { background: #141A2B; color: #E1E8F5; border-radius: 16px; overflow: hidden; }
+.code-tabs { display: flex; gap: 2px; padding: 8px 8px 0; background: #1C2338; overflow-x: auto; }
+.code-tabs button { font: 500 13px var(--font-mono); padding: 9px 14px; border: 0; border-radius: 8px 8px 0 0; background: transparent; color: #B9C4DA; cursor: pointer; white-space: nowrap; }
+.code-tabs button[aria-selected="true"] { background: #141A2B; color: #FFFFFF; }
+.code-card pre { margin: 0; padding: 20px; overflow-x: auto; font: 13px/1.65 var(--font-mono); min-height: 280px; }
+.code-card .k { color: #FFC96B; } .code-card .s { color: #9CC8FF; } .code-card .c { color: #8792AD; font-style: italic; } .code-card .f { color: #F5A3C7; }
+.test-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: var(--tint); font-family: var(--font-mono); font-size: 13.5px; opacity: 0; transform: translateX(-10px); }
+.test-row.pass { animation: test-in 0.4s var(--ease) forwards; }
+.test-row .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--good-bg); color: var(--good); display: grid; place-items: center; flex: 0 0 auto; }
+.test-row .tick svg { width: 14px; height: 14px; }
+.test-row time { margin-left: auto; color: var(--muted); font-size: 12px; }
+@keyframes test-in { to { opacity: 1; transform: none; } }
+.terminal-line { font: 13px var(--font-mono); color: var(--good); }
+
+/* insights */
+.finding-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: center; }
+@media (max-width: 900px) { .finding-card { grid-template-columns: minmax(0, 1fr); } }
+.big-stat { font: 800 clamp(44px, 6vw, 72px)/0.95 var(--font-display); letter-spacing: -0.03em; color: var(--green); font-variant-numeric: tabular-nums; }
+.rec-row { display: flex; gap: 16px; align-items: flex-start; }
+.rec-row .num { flex: 0 0 44px; height: 44px; border-radius: 12px; background: var(--green); color: #FFFFFF; display: grid; place-items: center; font: 800 18px var(--font-display); }
+.rec-row h3 { font-size: 19px; }
+.rec-row p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+
+/* force explorer chips */
+.force-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.force-chips button { font: 600 14px var(--font-body); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s var(--ease); }
+.force-chips button:hover { transform: translateY(-2px); }
+.force-chips button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-words .w, .test-row { opacity: 1; transform: none; animation: none; }
+  .chart-wait { opacity: 1; transform: none; }
+  .hero-net { display: none; }
+  .live-dot { animation: none; }
+}
+
+/* detail panel swaps in when a stage is picked */
+.swap-in { animation: swap-in 0.45s var(--ease); }
+@keyframes swap-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .swap-in { animation: none; } }
+
+/* editable rows on the Data page */
+.click-row { cursor: pointer; transition: background 0.2s; }
+.click-row:hover { background: var(--tint); }
+.row-flash { animation: row-flash 1.6s var(--ease); }
+@keyframes row-flash { 0%, 30% { background: #FFE4B3; } 100% { background: transparent; } }
+.err-msg { font-size: 12.5px; color: var(--bad); }
+@media (prefers-reduced-motion: reduce) { .row-flash { animation: none; } }
+
+/* keep charts inside their card while Chart.js catches up with a resize */
+.chart-box { min-width: 0; overflow: hidden; }
+.chart-box canvas { max-width: 100%; }
+
+/* edit tabs wrap on narrow screens */
+#edit-tabs { flex-wrap: wrap; max-width: 100%; }
+@media (max-width: 560px) { #edit-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } #edit-tabs button { padding: 9px 8px; font-size: 14px; } }
+@media (min-width: 560px) and (max-width: 900px) { .pipe { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
