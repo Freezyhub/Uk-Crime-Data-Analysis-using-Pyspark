@@ -12,7 +12,7 @@
   Chart.defaults.borderColor = "#E6E4DD";
   Chart.defaults.plugins.tooltip.backgroundColor = "#2F3437";
   Chart.defaults.plugins.tooltip.padding = 10;
-  Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  Chart.defaults.plugins.tooltip.cornerRadius = 4;
   Chart.defaults.animation.duration = 1100;
   Chart.defaults.animation.easing = "easeOutQuart";
 
@@ -70,7 +70,7 @@
       chart("trend", {
         type: "bar",
         data: { labels: shown.map(function (r) { return r.coverage === "full year" ? String(r.year) : r.year + " (" + (r.coverage === "December only" ? "Dec only" : "part") + ")"; }),
-          datasets: [{ data: shown.map(function (r) { return r.crimes; }), backgroundColor: shown.map(function (r) { return r.coverage !== "full year" ? AMBER : r.year === hi.year || r.year === lo.year ? BLUE : BLUE_MID; }), borderRadius: 6, maxBarThickness: 54 }] },
+          datasets: [{ data: shown.map(function (r) { return r.crimes; }), backgroundColor: shown.map(function (r) { return r.coverage !== "full year" ? AMBER : r.year === hi.year || r.year === lo.year ? BLUE : BLUE_MID; }), borderRadius: 3, maxBarThickness: 54 }] },
         options: { maintainAspectRatio: false,
           plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { var r = shown[c.dataIndex]; return [" " + fmt.n(r.crimes) + " records", " " + r.coverage]; } } } },
           scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return M(v); } } }, x: { grid: { display: false } } } }
@@ -83,7 +83,7 @@
     lazy("yoy", function () {
       chart("yoy", {
         type: "bar",
-        data: { labels: rows.map(function (r) { return String(r.year); }), datasets: [{ data: rows.map(function (r) { return r.change_pct; }), backgroundColor: rows.map(function (r) { return r.change_pct >= 0 ? BERRY : GREY; }), borderRadius: 4, maxBarThickness: 34 }] },
+        data: { labels: rows.map(function (r) { return String(r.year); }), datasets: [{ data: rows.map(function (r) { return r.change_pct; }), backgroundColor: rows.map(function (r) { return r.change_pct >= 0 ? BERRY : GREY; }), borderRadius: 3, maxBarThickness: 34 }] },
         options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return " " + (c.parsed.y >= 0 ? "+" : "") + c.parsed.y.toFixed(1) + "% on " + (Number(c.label) - 1); } } } },
           scales: { y: { ticks: { callback: function (v) { return (v > 0 ? "+" : "") + v + "%"; } } }, x: { grid: { display: false } } } }
       });
@@ -114,7 +114,7 @@
     lazy("types", function () {
       chart("types", {
         type: "bar",
-        data: { labels: rows.map(function (r) { return r.label; }), datasets: [{ data: rows.map(function (r) { return r.crimes; }), backgroundColor: rows.map(function (r, i) { return r.renamed ? AMBER : i < 2 ? BLUE : GREY; }), borderRadius: 4, maxBarThickness: 22 }] },
+        data: { labels: rows.map(function (r) { return r.label; }), datasets: [{ data: rows.map(function (r) { return r.crimes; }), backgroundColor: rows.map(function (r, i) { return r.renamed ? AMBER : i < 2 ? BLUE : GREY; }), borderRadius: 3, maxBarThickness: 22 }] },
         options: { indexAxis: "y", maintainAspectRatio: false,
           plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return " " + fmt.n(c.parsed.x) + " records · " + (100 * c.parsed.x / t).toFixed(1) + "%"; } } } },
           scales: { x: { beginAtZero: true, ticks: { callback: function (v) { return M(v); } } }, y: { grid: { display: false } } },
@@ -142,8 +142,8 @@
       chart("mix", {
         type: "bar",
         data: { labels: mix.map(function (r) { return r.crime_type; }), datasets: [
-          { label: shortName(state.force), data: mix.map(function (r) { return r.share_of_force_pct; }), backgroundColor: S1, borderRadius: 4, maxBarThickness: 16 },
-          { label: "UK", data: mix.map(function (r) { return r.share_of_uk_pct; }), backgroundColor: S2, borderRadius: 4, maxBarThickness: 16 }] },
+          { label: shortName(state.force), data: mix.map(function (r) { return r.share_of_force_pct; }), backgroundColor: S1, borderRadius: 3, maxBarThickness: 16 },
+          { label: "UK", data: mix.map(function (r) { return r.share_of_uk_pct; }), backgroundColor: S2, borderRadius: 3, maxBarThickness: 16 }] },
         options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return " " + c.dataset.label + ": " + c.parsed.x.toFixed(1) + "% of records"; } } } },
           scales: { x: { beginAtZero: true, max: 45, ticks: { callback: function (v) { return v + "%"; } } }, y: { grid: { display: false } } } }
       });
@@ -152,7 +152,7 @@
       var diffs = mix.map(function (r) { return r.share_of_force_pct - r.share_of_uk_pct; });
       chart("gap", {
         type: "bar",
-        data: { labels: mix.map(function (r) { return r.crime_type; }), datasets: [{ data: diffs, backgroundColor: diffs.map(function (x) { return x >= 0 ? BERRY : GREY; }), borderRadius: 4, maxBarThickness: 20 }] },
+        data: { labels: mix.map(function (r) { return r.crime_type; }), datasets: [{ data: diffs, backgroundColor: diffs.map(function (x) { return x >= 0 ? BERRY : GREY; }), borderRadius: 3, maxBarThickness: 20 }] },
         options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return " " + (c.parsed.x >= 0 ? "+" : "") + c.parsed.x.toFixed(1) + " points vs UK"; } } } },
           scales: { x: { suggestedMin: -12, suggestedMax: 12, ticks: { callback: function (v) { return (v > 0 ? "+" : "") + v; } }, title: { display: true, text: "Points above or below the national share" } }, y: { grid: { display: false }, ticks: { display: false } } } }
       });
@@ -164,7 +164,7 @@
     lazy("asb", function () {
       chart("asb", {
         type: "bar",
-        data: { labels: rows.map(function (r) { return shortName(r.force); }), datasets: [{ data: rows.map(function (r) { return r.asb_crimes; }), backgroundColor: rows.map(function (r) { return r.crimes ? BLUE : GREY; }), borderRadius: 4, maxBarThickness: 18 }] },
+        data: { labels: rows.map(function (r) { return shortName(r.force); }), datasets: [{ data: rows.map(function (r) { return r.asb_crimes; }), backgroundColor: rows.map(function (r) { return r.crimes ? BLUE : GREY; }), borderRadius: 3, maxBarThickness: 18 }] },
         options: { indexAxis: "y", maintainAspectRatio: false,
           plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (c) { return rows[c[0].dataIndex].force; }, label: function (c) { var r = rows[c.dataIndex]; return [" " + fmt.n(r.asb_crimes) + " anti-social behaviour records"].concat(r.crimes ? [" " + (100 * r.asb_crimes / r.crimes).toFixed(1) + "% of the force's records"] : []); } } } },
           scales: { x: { beginAtZero: true, ticks: { callback: function (v) { return M(v); } } }, y: { grid: { display: false } } },
