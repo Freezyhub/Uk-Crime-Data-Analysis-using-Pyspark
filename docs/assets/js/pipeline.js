@@ -54,7 +54,7 @@
     d.classList.remove("swap-in"); void d.offsetWidth; d.classList.add("swap-in");
     d.innerHTML =
       '<div class="grid grid-2" style="align-items:start;gap:22px">' +
-        '<div style="display:flex;flex-direction:column;gap:10px"><span class="eyebrow">' + esc(s.tool) + "</span><h2 style=\"font-size:clamp(22px,3vw,30px)\">" + esc(s.title) + "</h2><p>" + s.body + "</p></div>" +
+        '<div style="display:flex;flex-direction:column;gap:10px"><span class="eyebrow">' + esc(s.tool) + "</span><h2 >" + esc(s.title) + "</h2><p>" + s.body + "</p></div>" +
         '<div style="display:flex;flex-direction:column;gap:10px">' +
           s.points.map(function (p, i) { return '<div class="test-row pass" style="animation-delay:' + (i * 0.12) + 's"><span class="tick">' + icon("check") + "</span><span>" + esc(p) + "</span></div>"; }).join("") +
           '<button class="btn btn-outline btn-sm" type="button" data-see="' + s.code + '" style="align-self:flex-start;margin-top:6px">See the code</button>' +

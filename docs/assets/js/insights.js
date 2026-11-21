@@ -5,7 +5,8 @@
   var DB, charts = {}, audience = "all";
   var BERRY = "#1F6A8C", BLUE = "#1F6A8C", GREY = "#B4BBBF", AMBER = "#2F3437", S1 = "#4FB3DE", S2 = "#2F3437";
 
-  Chart.defaults.font.family = '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif';
+  Chart.defaults.font.family = '"Inter", "Segoe UI", system-ui, sans-serif';
+  Chart.defaults.font.size = window.innerWidth < 600 ? 12 : 14;
   Chart.defaults.color = "#596065";
   Chart.defaults.borderColor = "#E6E4DD";
   Chart.defaults.plugins.tooltip.backgroundColor = "#2F3437";
@@ -82,7 +83,7 @@
           '<span class="eyebrow">Finding ' + (i + 1) + "</span>" +
           '<div class="big-stat" data-big="' + i + '">0</div>' +
           '<span class="small muted" style="margin-top:-4px">' + esc(x.unit) + "</span>" +
-          '<h2 style="font-size:clamp(22px,3vw,30px)">' + esc(x.title) + "</h2>" +
+          '<h2 >' + esc(x.title) + "</h2>" +
           "<p>" + esc(x.text) + "</p>" +
           '<p class="locked-note small"><span class="t">' + icon("info") + "<span><strong>So what:</strong> " + esc(x.so) + "</span></span></p>" +
         "</div>" +
