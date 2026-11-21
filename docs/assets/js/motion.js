@@ -61,9 +61,9 @@
         if (dm < 120) { p.x += dxm / dm * 0.8; p.y += dym / dm * 0.8; }
         for (var j = i + 1; j < pts.length; j++) {
           var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
-          if (d < 12000) { ctx.strokeStyle = "rgba(225,232,245," + (0.22 * (1 - d / 12000)) + ")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+          if (d < 12000) { ctx.strokeStyle = "rgba(47, 52, 55," + (0.22 * (1 - d / 12000)) + ")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
         }
-        ctx.fillStyle = p.hot ? "rgba(255,201,107,0.9)" : "rgba(225,232,245,0.75)";
+        ctx.fillStyle = p.hot ? "rgba(255, 255, 255,0.9)" : "rgba(47, 52, 55,0.75)";
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       }
       requestAnimationFrame(tick);

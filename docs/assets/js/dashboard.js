@@ -3,13 +3,13 @@
   "use strict";
   var $ = FS.$, $$ = FS.$$, esc = FS.esc, fmt = FS.fmt, icon = FS.icon;
   var DB, charts = {}, state = { trend: "full", harmonise: true, force: null };
-  var BLUE = "#25659B", BLUE_MID = "#3B6FB6", GREY = "#9DB0CC", AMBER = "#F2B544", BERRY = "#8A4062", S1 = "#2A78D6", S2 = "#EB6834";
-  var PALETTE = ["#2A78D6", "#EB6834", "#1BAF7A", "#EDA100", "#E87BA4", "#6250D6", "#E34948", "#9DB0CC"];
+  var BLUE = "#1F6A8C", BLUE_MID = "#3A93BD", GREY = "#B4BBBF", AMBER = "#2F3437", BERRY = "#1F6A8C", S1 = "#4FB3DE", S2 = "#2F3437";
+  var PALETTE = ["#4FB3DE", "#2F3437", "#9AA3A9", "#1F6A8C", "#BFE6F5", "#A9DDF2", "#454B50", "#B4BBBF"];
 
   Chart.defaults.font.family = '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif';
-  Chart.defaults.color = "#545E73";
-  Chart.defaults.borderColor = "#E3E7EF";
-  Chart.defaults.plugins.tooltip.backgroundColor = "#141A2B";
+  Chart.defaults.color = "#596065";
+  Chart.defaults.borderColor = "#E6E4DD";
+  Chart.defaults.plugins.tooltip.backgroundColor = "#2F3437";
   Chart.defaults.plugins.tooltip.padding = 10;
   Chart.defaults.plugins.tooltip.cornerRadius = 8;
   Chart.defaults.animation.duration = 1100;
@@ -100,7 +100,7 @@
     lazy("donut", function () {
       chart("donut", {
         type: "doughnut",
-        data: { labels: top.map(function (r) { return r.crime_type; }).concat(["Everything else"]), datasets: [{ data: top.map(function (r) { return r.crimes; }).concat([rest]), backgroundColor: [S1, S2, "#C9D3E4"], borderColor: "#fff", borderWidth: 3, hoverOffset: 12 }] },
+        data: { labels: top.map(function (r) { return r.crime_type; }).concat(["Everything else"]), datasets: [{ data: top.map(function (r) { return r.crimes; }).concat([rest]), backgroundColor: [S1, S2, "#D5DADC"], borderColor: "#fff", borderWidth: 3, hoverOffset: 12 }] },
         options: { maintainAspectRatio: false, cutout: "64%", animation: { animateRotate: true, duration: 1400 },
           plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 12 } }, tooltip: { callbacks: { label: function (c) { return " " + c.label + ": " + (100 * c.parsed / t).toFixed(1) + "% (" + M(c.parsed) + ")"; } } } } }
       });

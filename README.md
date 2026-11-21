@@ -4,7 +4,7 @@
 
 An analysis of **65,078,250** police.uk street-level crime records with PySpark. It asks how recorded crime changed over a decade, which crime types dominate, which police forces record the most, and whether the large forces differ in their mix of crime.
 
-![PySpark](https://img.shields.io/badge/PySpark-3.5-38598F) ![pandas](https://img.shields.io/badge/pandas-Matplotlib-38598F) ![tests](https://img.shields.io/badge/tests-pytest-38598F)
+![PySpark](https://img.shields.io/badge/PySpark-3.5-1F6A8C) ![pandas](https://img.shields.io/badge/pandas-Matplotlib-1F6A8C) ![tests](https://img.shields.io/badge/tests-pytest-1F6A8C)
 
 ## Key findings
 

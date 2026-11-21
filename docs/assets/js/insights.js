@@ -3,12 +3,12 @@
   "use strict";
   var $ = FS.$, $$ = FS.$$, esc = FS.esc, fmt = FS.fmt, icon = FS.icon;
   var DB, charts = {}, audience = "all";
-  var BERRY = "#8A4062", BLUE = "#25659B", GREY = "#9DB0CC", AMBER = "#F2B544", S1 = "#2A78D6", S2 = "#EB6834";
+  var BERRY = "#1F6A8C", BLUE = "#1F6A8C", GREY = "#B4BBBF", AMBER = "#2F3437", S1 = "#4FB3DE", S2 = "#2F3437";
 
   Chart.defaults.font.family = '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif';
-  Chart.defaults.color = "#545E73";
-  Chart.defaults.borderColor = "#E3E7EF";
-  Chart.defaults.plugins.tooltip.backgroundColor = "#141A2B";
+  Chart.defaults.color = "#596065";
+  Chart.defaults.borderColor = "#E6E4DD";
+  Chart.defaults.plugins.tooltip.backgroundColor = "#2F3437";
   Chart.defaults.animation.duration = 1200;
   Chart.defaults.animation.easing = "easeOutQuart";
 
@@ -106,7 +106,7 @@
 
   function drawCharts(F) {
     var opts = function (extra) { return Object.assign({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }, extra || {}); };
-    chart("c-trend", { type: "line", data: { labels: F.full.map(function (r) { return r.year; }), datasets: [{ data: F.full.map(function (r) { return r.crimes; }), borderColor: BERRY, backgroundColor: "rgba(138,64,98,0.12)", fill: true, tension: 0.35, borderWidth: 3,
+    chart("c-trend", { type: "line", data: { labels: F.full.map(function (r) { return r.year; }), datasets: [{ data: F.full.map(function (r) { return r.crimes; }), borderColor: BERRY, backgroundColor: "rgba(31, 106, 140,0.12)", fill: true, tension: 0.35, borderWidth: 3,
       pointRadius: F.full.map(function (r) { return r.year === F.low.year ? 7 : 3; }), pointBackgroundColor: F.full.map(function (r) { return r.year === F.low.year ? AMBER : BERRY; }) }] },
       options: opts({ scales: { y: { ticks: { callback: function (v) { return M(v); } } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return fmt.n(c.raw) + " records"; } } } } }) });
     chart("c-asb", { type: "doughnut", data: { labels: ["Anti-social behaviour", "Violence and sexual offences", "Everything else"], datasets: [{ data: [F.asb.crimes, F.vio.crimes, F.total - F.asb.crimes - F.vio.crimes], backgroundColor: [BERRY, S1, GREY], borderWidth: 2, borderColor: "#fff", hoverOffset: 12 }] },

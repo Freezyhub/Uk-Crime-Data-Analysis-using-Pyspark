@@ -83,7 +83,7 @@
       ctx.clearRect(0, 0, W, H);
       if (path.length > 1) {
         var vertical = Math.abs(path[1].y - path[0].y) > Math.abs(path[1].x - path[0].x);
-        ctx.strokeStyle = "rgba(82,78,156,0.18)"; ctx.lineWidth = 3; ctx.setLineDash([6, 8]);
+        ctx.strokeStyle = "rgba(31, 106, 140,0.18)"; ctx.lineWidth = 3; ctx.setLineDash([6, 8]);
         ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y); path.forEach(function (p) { ctx.lineTo(p.x, p.y); }); ctx.stroke(); ctx.setLineDash([]);
         if (parts.length < 70 && Math.random() < 0.5) spawn();
         var active = $$("#pipe .stage").findIndex(function (s) { return s.getAttribute("aria-pressed") === "true"; });
@@ -91,7 +91,7 @@
           var pos = at(p.t), near = pos.i === active;
           p.t += p.v * (near ? 0.55 : 1);
           var x = pos.x + (vertical ? p.off : 0), y = pos.y + (vertical ? 0 : p.off);
-          ctx.fillStyle = p.hot || near ? "rgba(242,181,68,0.95)" : "rgba(82,78,156,0.7)";
+          ctx.fillStyle = p.hot || near ? "rgba(31, 106, 140,0.95)" : "rgba(31, 106, 140,0.7)";
           ctx.beginPath(); ctx.arc(x, y, p.r * (near ? 1.4 : 1), 0, 6.283); ctx.fill();
           return p.t < 1;
         });
@@ -142,15 +142,15 @@
     var names = CODE.tests.length ? CODE.tests : ["test_months_parse_in_both_formats"];
     var step = MOTION.reduce ? 0 : 420;
     var pretty = function (n) { return n.replace(/^test_/, "").replace(/_/g, " "); };
-    sum.innerHTML = '<span style="color:#B9C4DA">Starting a local Spark session…</span>';
+    sum.innerHTML = '<span style="color:#C9D2D8">Starting a local Spark session…</span>';
     names.forEach(function (n, i) {
       setTimeout(function () {
         var row = document.createElement("div");
-        row.className = "test-row pass"; row.style.background = "#1C2338"; row.style.color = "#E1E8F5";
+        row.className = "test-row pass"; row.style.background = "#3A4044"; row.style.color = "#F1EFE8";
         row.innerHTML = '<span class="tick">' + icon("check") + '</span><span style="min-width:0;overflow-wrap:anywhere">' + esc(pretty(n)) + "</span><time>PASSED</time>";
         row.title = "tests/test_pipeline.py::" + n;
         list.appendChild(row);
-        sum.innerHTML = '<span style="color:#B9C4DA">' + (i + 1) + " / " + names.length + " collected</span>";
+        sum.innerHTML = '<span style="color:#C9D2D8">' + (i + 1) + " / " + names.length + " collected</span>";
       }, step * (i + 1.5));
     });
     setTimeout(function () {
