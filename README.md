@@ -99,9 +99,20 @@ To run the full Spark pipeline, download the street-level files from [data.polic
 UK_CRIME_DATA=data/sample/sample_crimes.csv.gz jupyter notebook notebooks/UK_Crime_Data_Analysis.ipynb
 ```
 
+## Population-adjusted extension
+
+The Spark pipeline now also emits `force_year_counts.csv` with the count and distinct months per force/year. To calculate rates, provide a curated CSV `force,year,population` using consistent canonical territorial force names and all-age, all-sex totals from the [ONS mid-year police force area population estimates](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/adhocs/3567populationestimatesforpoliceforceareasinenglandandwalesbysingleyearofageandsexmid2011tomid2025). The source covers England and Wales. Preserve the ONS source date and document any force-name mapping. Exclude non-territorial forces and areas without a comparable denominator rather than assuming a population.
+
+```bash
+python scripts/compute_force_rates.py outputs/aggregates/force_year_counts.csv data/force_populations.csv outputs/force_rates.csv
+python tests/test_rates.py
+```
+
+The result reports records per 1,000 residents, only for complete 12-month years with a matched positive denominator. Missing rates remain blank with a status flag. This is an analytical extension, not an update to the saved full-run figures; those remain counts until the original extraction and verified population join have been run. Resident rates do not measure victimisation risk or account for commuter/tourist populations, differences in coverage, or recording practices.
+
 ## Limitations
 
-* **Counts, not rates.** Population data is not joined yet, so force comparisons show volume rather than risk. The next step is ONS mid-year population estimates by force area.
+* **Counts, not rates.** Population data is not joined yet, so force comparisons show volume rather than risk. The optional population-adjusted extension above supports a verified ONS population join; published dashboard results remain unadjusted.
 * **Recorded crime only.** Changes in recording practice affect counts. The Crime Survey for England and Wales measures prevalence better.
 * The saved results keep the top five forces and their top five crime types; a full Spark run produces the complete force × crime-type matrix and monthly series.
 

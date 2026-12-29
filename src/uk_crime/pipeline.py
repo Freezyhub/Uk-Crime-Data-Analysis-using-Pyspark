@@ -133,6 +133,13 @@ def build_aggregates(crimes: DataFrame) -> dict[str, DataFrame]:
         .orderBy("force", F.desc("crimes"))
     )
 
+    force_year = (
+        valid.where(F.col("force").isNotNull())
+        .groupBy("force", "year")
+        .agg(F.count(F.lit(1)).alias("crimes"), F.countDistinct("month").alias("months_covered"))
+        .orderBy("force", "year")
+    )
+
     type_year = valid.groupBy("year", "crime_type").agg(F.count(F.lit(1)).alias("crimes")).orderBy("year", "crime_type")
 
     return {
@@ -143,6 +150,7 @@ def build_aggregates(crimes: DataFrame) -> dict[str, DataFrame]:
         "force_counts": by_force,
         "force_crime_type_counts": force_type,
         "crime_type_by_year": type_year,
+        "force_year_counts": force_year,
     }
 
 
