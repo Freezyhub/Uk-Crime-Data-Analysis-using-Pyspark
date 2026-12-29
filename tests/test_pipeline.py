@@ -78,3 +78,12 @@ def test_data_quality_flags(crimes):
     assert dq.missing_coordinates == 1
     assert dq.coordinates_outside_uk == 1
     assert dq.duplicate_crime_ids == 1
+
+
+def test_force_year_counts_and_coverage(crimes):
+    result = {(r.force, r.year): (r.crimes, r.months_covered)
+              for r in build_aggregates(crimes)["force_year_counts"].collect()}
+    assert result[("Force A", 2010)] == (2, 1)
+    assert result[("Force A", 2011)] == (1, 1)
+    assert result[("Force B", 2011)] == (2, 1)
+    assert result[("Force B", 2014)] == (2, 1)
